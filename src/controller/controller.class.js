@@ -28,6 +28,7 @@ export default class Controller {
 
       this.view.renderModules(this.modules.data)
       this.view.renderBooks(this.books.data, this.modules.data)
+      this.view.renderCart(this.cart.data, this.modules.data)
       this.view.bindSubmitBook((bookData) => this.handleSubmitProductForm(bookData))
       this.view.bindResetBookForm()
       this.view.bindModuleChange((selection) => this.handleModuleChange(selection))
@@ -35,6 +36,11 @@ export default class Controller {
         onAddToCart: (bookId) => this.handleAddToCart(bookId),
         onEdit: (bookId) => this.handleEditBook(bookId),
         onRemove: (bookId) => this.handleRequestRemoveBook(bookId),
+      })
+      this.view.bindCartActions({
+        onRemove: (bookId) => this.handleRemoveCartItem(bookId),
+        onClear: () => this.handleClearCart(),
+        onPurchase: () => this.handlePurchase(),
       })
       return true
     } catch (error) {
@@ -87,12 +93,41 @@ export default class Controller {
     try {
       const book = this.books.getBookById(bookId)
       this.cart.addItem(book)
+      this.view.renderCart(this.cart.data, this.modules.data)
       this.view.showMessage('info', `Libro ${bookId} añadido al carrito`)
       return true
     } catch (error) {
       this.view.showMessage('error', error.message)
       return false
     }
+  }
+
+  handleRemoveCartItem(bookId) {
+    try {
+      this.cart.removeItem(bookId)
+      this.view.renderCart(this.cart.data, this.modules.data)
+      this.view.showMessage('info', `Libro ${bookId} eliminado del carrito`)
+      return true
+    } catch (error) {
+      this.view.showMessage('error', error.message)
+      return false
+    }
+  }
+
+  handleClearCart() {
+    if (!this.view.confirmClearCart()) return false
+
+    this.cart.clear()
+    this.view.renderCart(this.cart.data, this.modules.data)
+    this.view.showMessage('info', 'Carrito vaciado')
+    return true
+  }
+
+  handlePurchase() {
+    this.view.showPurchaseAlert()
+    this.cart.clear()
+    this.view.renderCart(this.cart.data, this.modules.data)
+    return true
   }
 
   handleEditBook(bookId) {
