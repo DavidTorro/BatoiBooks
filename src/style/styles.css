@@ -255,6 +255,14 @@ h2 {
   background: #9c345a;
 }
 
+.card-actions [data-action='remove-cart'] {
+  background: #9c345a;
+}
+
+.card-actions [data-action='remove-cart']:hover {
+  background: #802344;
+}
+
 .card-actions [data-action='delete']:hover {
   background: #802344;
 }

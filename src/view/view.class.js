@@ -3,6 +3,11 @@ const REQUIRED_FIELDS = ['moduleCode', 'publisher', 'price', 'pages', 'status']
 export default class View {
   constructor() {
     this.booksList = document.querySelector('#list')
+    this.cart = document.querySelector('#cart')
+    this.cartList = document.querySelector('#cart-list')
+    this.cartEmpty = document.querySelector('#cart-empty')
+    this.purchaseCartButton = document.querySelector('#purchase-cart')
+    this.clearCartButton = document.querySelector('#clear-cart')
     this.about = document.querySelector('#about')
     this.form = document.querySelector('#form')
     this.formHeading = document.querySelector('#form-heading')
@@ -35,6 +40,17 @@ export default class View {
 
   renderBook(book, modules) {
     this.booksList.append(this.createBookCard(book, modules))
+  }
+
+  renderCart(books, modules) {
+    this.cartList.replaceChildren()
+    this.cartEmpty.hidden = books.length > 0
+    this.purchaseCartButton.disabled = books.length === 0
+    this.clearCartButton.disabled = books.length === 0
+
+    for (const book of books) {
+      this.cartList.append(this.createCartCard(book, modules))
+    }
   }
 
   updateBook(book, modules) {
@@ -108,6 +124,15 @@ export default class View {
     icon.textContent = iconName
     button.append(icon)
     return button
+  }
+
+  createCartCard(book, modules) {
+    const card = this.createBookCard(book, modules)
+    const actions = card.querySelector('.card-actions')
+    actions.replaceChildren(
+      this.createActionButton('remove-cart', 'remove_shopping_cart', `Eliminar libro ${book.id} del carrito`)
+    )
+    return card
   }
 
   removeBook(bookId) {
@@ -297,6 +322,16 @@ export default class View {
     })
   }
 
+  bindCartActions({ onRemove, onClear, onPurchase }) {
+    this.cartList.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action="remove-cart"]')
+      const card = button?.closest('.card')
+      if (card && this.cartList.contains(card)) onRemove(Number(card.dataset.bookId))
+    })
+    this.clearCartButton.addEventListener('click', onClear)
+    this.purchaseCartButton.addEventListener('click', onPurchase)
+  }
+
   bindResetBookForm() {
     this.bookForm.addEventListener('reset', () => this.showAddBookForm())
   }
@@ -332,6 +367,14 @@ export default class View {
 
   confirmRemoveBook(book, moduleName) {
     return window.confirm(`¿Eliminar el libro ${book.id} del módulo ${moduleName}?`)
+  }
+
+  confirmClearCart() {
+    return window.confirm('¿Vaciar el carrito de la compra?')
+  }
+
+  showPurchaseAlert() {
+    window.alert('Se ha realizado la compra')
   }
 
   formatDate(date) {
