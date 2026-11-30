@@ -24,6 +24,7 @@
             <ul>
               <li><a href="#list">Ver Libros</a></li>
               <li><a href="#form">Añadir Libro</a></li>
+              <li><a href="#cart">Carrito</a></li>
               <li><a href="#about">Acerca de...</a></li>
             </ul>
           </nav>
@@ -107,6 +108,22 @@
             </div>
           </form>
         </div>
+
+        <section id="cart" class="panel" aria-labelledby="cart-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Tu selección</p>
+              <h2 id="cart-heading">Carrito de la compra</h2>
+            </div>
+            <p>Aquí encontrarás los libros que quieres comprar.</p>
+          </div>
+          <p id="cart-empty">El carrito está vacío.</p>
+          <div id="cart-list" class="books-grid"></div>
+          <div class="form-actions">
+            <button id="purchase-cart" type="button">Realizar la compra</button>
+            <button id="clear-cart" type="button" class="button-secondary">Vaciar carrito</button>
+          </div>
+        </section>
 
         <div id="about" class="panel about-panel" aria-labelledby="about-heading">
           <h2 id="about-heading">Acerca de BatoiBooks</h2>

@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     pages: [
       { id: 'list', element: document.querySelector('.books-section') },
       { id: 'form', element: myController.view.form },
+      { id: 'cart', element: myController.view.cart },
       { id: 'about', element: myController.view.about },
     ],
     onNavigate: (pageId) => {

@@ -47,4 +47,22 @@ describe('Cart', () => {
     expect(cart.removeItem(6).id).toBe(6)
     expect(cart.data).toEqual([])
   })
+
+  test('guarda el carrito y lo recupera desde el almacenamiento local', () => {
+    const values = new Map()
+    const storage = {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, value),
+    }
+    const cart = new Cart({ storage })
+    cart.addItem(createBook())
+
+    const restoredCart = new Cart({ storage })
+    restoredCart.populate()
+
+    expect(restoredCart.data[0]).toBeInstanceOf(Book)
+    expect(restoredCart.data[0]).toEqual(createBook())
+    restoredCart.clear()
+    expect(JSON.parse(values.get('batoibooks-cart'))).toEqual([])
+  })
 })

@@ -1,11 +1,32 @@
 import Book from './book.class.js'
 
+function createMemoryStorage() {
+  const values = new Map()
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  }
+}
+
 export default class Cart {
-  constructor() {
+  constructor({ storage = globalThis.localStorage, storageKey = 'batoibooks-cart' } = {}) {
     this.data = []
+    this.storage = storage ?? createMemoryStorage()
+    this.storageKey = storageKey
   }
 
-  populate() {}
+  populate() {
+    const savedCart = this.storage.getItem(this.storageKey)
+    if (!savedCart) return
+
+    const books = JSON.parse(savedCart)
+    if (!Array.isArray(books)) throw new Error('El carrito guardado no es válido')
+    this.data = books.map((book) => new Book(book))
+  }
+
+  save() {
+    this.storage.setItem(this.storageKey, JSON.stringify(this.data))
+  }
 
   getBookById(bookId) {
     return this.data.find((book) => book.id === bookId) ?? {}
@@ -18,6 +39,7 @@ export default class Cart {
 
     const copy = new Book({ ...book })
     this.data.push(copy)
+    this.save()
     return copy
   }
 
@@ -28,7 +50,14 @@ export default class Cart {
       throw new Error('El libro no está en el carrito')
     }
 
-    return this.data.splice(index, 1)[0]
+    const [book] = this.data.splice(index, 1)
+    this.save()
+    return book
+  }
+
+  clear() {
+    this.data = []
+    this.save()
   }
 
   toString() {

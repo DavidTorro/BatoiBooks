@@ -60,6 +60,12 @@ beforeEach(() => {
   document.body.innerHTML = `
     <div id="messages"></div>
     <div id="list"></div>
+    <section id="cart">
+      <p id="cart-empty"></p>
+      <div id="cart-list"></div>
+      <button id="purchase-cart" type="button"></button>
+      <button id="clear-cart" type="button"></button>
+    </section>
     <div id="form">
       <h2 id="form-heading">Añadir libro</h2>
       <form id="book-form">
@@ -134,6 +140,31 @@ describe('Controlador', () => {
     button.click()
     expect(controller.cart.data).toHaveLength(1)
     expect(document.querySelector('.alert-error').textContent).toContain('ya está en el carrito')
+    expect(JSON.parse(controller.cart.storage.getItem('batoibooks-cart'))).toHaveLength(1)
+  })
+
+  test('el carrito permite eliminar, vaciar con confirmación y comprar', async () => {
+    const controller = new Controller()
+    await controller.init()
+    controller.handleAddToCart(1)
+    controller.handleAddToCart(2)
+
+    document.querySelector('#cart-list [data-book-id="1"] [data-action="remove-cart"]').click()
+    expect(controller.cart.data.map((book) => book.id)).toEqual([2])
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    document.querySelector('#clear-cart').click()
+    expect(controller.cart.data).toHaveLength(1)
+    document.querySelector('#clear-cart').click()
+    expect(controller.cart.data).toEqual([])
+
+    controller.handleAddToCart(1)
+    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {})
+    document.querySelector('#purchase-cart').click()
+    expect(alert).toHaveBeenCalledWith('Se ha realizado la compra')
+    expect(controller.cart.data).toEqual([])
+    expect(JSON.parse(controller.cart.storage.getItem('batoibooks-cart'))).toEqual([])
+    expect(confirm).toHaveBeenCalledTimes(2)
   })
 
   test('editar usa PUT, conserva el propietario y restablece el formulario', async () => {
