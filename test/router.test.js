@@ -11,14 +11,23 @@ beforeEach(() => {
     <a href="#form">Añadir libro</a>
     <section id="list"></section>
     <section id="form"></section>
+    <section id="cart"></section>
     <section id="about"></section>
   `
   onNavigate = vi.fn()
   router = new Router({
-    pages: ['list', 'form', 'about'].map((id) => ({ id, element: document.getElementById(id) })),
+    pages: ['list', 'form', 'cart', 'about'].map((id) => ({ id, element: document.getElementById(id) })),
     onNavigate,
   })
   router.init()
+})
+
+test('muestra el carrito al navegar a su ruta', () => {
+  router.navigate('cart')
+
+  expect(window.location.hash).toBe('#cart')
+  expect(document.getElementById('cart').classList.contains('hidden')).toBe(false)
+  expect(document.getElementById('list').classList.contains('hidden')).toBe(true)
 })
 
 afterEach(() => {

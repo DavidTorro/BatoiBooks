@@ -56,7 +56,7 @@ flowchart LR
     app --> router["src/services/router.js"]
     controller --> view["src/view"]
     controller --> model["src/model"]
-    controller --> cart["Cart en memoria"]
+    controller --> cart["Cart en LocalStorage"]
     model --> api["src/services/api.js"]
     api -- HTTP --> database["JSON Server<br/>src/data/batoibooks.json"]
     view -- DOM --> page["index.html"]
@@ -70,7 +70,7 @@ flowchart LR
 | Controlador | `src/controller/` coordina la carga, las acciones sobre libros y la comprobación asíncrona del módulo elegido. |
 | Vista | `src/view/` renderiza la interfaz, valida el formulario con la API de HTML5 y muestra los errores en cada campo. |
 | Modelo y API | `src/model/` consulta `src/services/api.js`; `Books.bookExists` pide a JSON Server los libros filtrados por usuario y módulo. |
-| Carrito | `src/model/cart.class.js` guarda copias de libros en memoria durante la sesión. |
+| Carrito | `src/model/cart.class.js` guarda copias de libros en LocalStorage para conservarlas entre sesiones. |
 | Pruebas | Vitest comprueba modelo, carrito, vista, controlador, navegación y validación; jsdom simula el DOM y MSW la API. |
 
 <!-- readme-gen:architecture:end -->

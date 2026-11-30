@@ -26,6 +26,12 @@ beforeEach(() => {
   document.body.innerHTML = `
     <div id="messages"></div>
     <div id="list"></div>
+    <section id="cart">
+      <p id="cart-empty"></p>
+      <div id="cart-list"></div>
+      <button id="purchase-cart" type="button"></button>
+      <button id="clear-cart" type="button"></button>
+    </section>
     <div id="form">
       <h2 id="form-heading">Añadir libro</h2>
       <form id="book-form">
@@ -189,6 +195,28 @@ describe('Vista', () => {
     expect(onAddToCart).toHaveBeenCalledExactlyOnceWith(6)
     expect(onEdit).toHaveBeenCalledExactlyOnceWith(7)
     expect(onRemove).toHaveBeenCalledExactlyOnceWith(7)
+  })
+
+  test('el carrito muestra solo eliminar y comunica sus acciones', () => {
+    const onRemove = vi.fn()
+    const onClear = vi.fn()
+    const onPurchase = vi.fn()
+    view.bindCartActions({ onRemove, onClear, onPurchase })
+    view.renderCart([book], modules)
+
+    const card = document.querySelector('#cart-list .card')
+    expect([...card.querySelectorAll('.card-actions button')].map((button) => button.dataset.action))
+      .toEqual(['remove-cart'])
+    card.querySelector('[data-action="remove-cart"]').click()
+    document.querySelector('#clear-cart').click()
+    document.querySelector('#purchase-cart').click()
+
+    expect(onRemove).toHaveBeenCalledWith(6)
+    expect(onClear).toHaveBeenCalledOnce()
+    expect(onPurchase).toHaveBeenCalledOnce()
+    view.renderCart([], modules)
+    expect(document.querySelector('#cart-empty').hidden).toBe(false)
+    expect(document.querySelector('#purchase-cart').disabled).toBe(true)
   })
 
   test('la confirmación identifica el libro y el módulo', () => {
